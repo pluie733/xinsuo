@@ -35,12 +35,40 @@ function keyhole(x,y,s,a,fill){if(a<=0)return;X.save();X.globalAlpha=a;X.beginPa
  if(fill){X.fillStyle=RED;X.fill()}else{X.strokeStyle=INK;X.lineWidth=1.6;X.stroke()}X.restore()}
 function sp(str,x,y,tr,al){let w=0;for(const c of str)w+=X.measureText(c).width+tr;w-=tr;let cx=al==='r'?x-w:al==='l'?x:x-w/2;X.textAlign='left';for(const c of str){X.fillText(c,cx,y);cx+=X.measureText(c).width+tr}}
 function cross(x,y,a){X.globalAlpha=a;X.fillStyle=INK;X.fillRect(x-9,y-.6,18,1.2);X.fillRect(x-.6,y-9,1.2,18);X.globalAlpha=1}
-window.draw=function(t){
+
+function piece(k,x,y,w,rot,a,t0,dx,dy,sh){const im=IM[k];if(!im)return;const e=eo(cl(T,t0,t0+.9));if(e<=0)return;const h=w*im.height/im.width;X.save();X.globalAlpha=a*e*(1-OUT);X.translate(x+(1-e)*dx,y+(1-e)*dy);X.rotate(rot+Math.sin(T*.6+x)*.006);
+ X.shadowColor='rgba(40,20,20,.22)';X.shadowBlur=sh;X.shadowOffsetX=sh*.3;X.shadowOffsetY=sh*.6;X.drawImage(im,-w/2,-h/2,w,h);X.restore()}
+let T=0,OUT=0;
+const DUST=[...Array(46)].map((_,i)=>{const r=n=>{let x=Math.sin((i+1)*n*127.1+311.7)*43758.5453;return x-Math.floor(x)};return {x:r(1)*1080,y:r(2)*1920,s:.8+r(3)*2.4,v:6+r(4)*16,p:r(5)*6}});
+function collageBack(t){
+ // warm light leak (top right)
+ X.save();const lg=X.createRadialGradient(980,180,20,980,180,760);lg.addColorStop(0,'rgba(255,236,214,.38)');lg.addColorStop(1,'rgba(255,236,214,0)');X.globalAlpha=eo(cl(t,.2,1.6))*(.8+.2*Math.sin(t*.9));X.fillStyle=lg;X.fillRect(0,0,W,H);X.restore();
+ // torn letter with handwriting + postmark
+ piece('letter',330,420,560,-.07,.92,.6,-60,-30,18);
+ const pm=eo(cl(t,1.8,2.3));if(pm>0){X.save();X.globalAlpha=pm*(1-OUT)*.7;X.translate(500,500);X.rotate(-.35);X.scale(1.3-.3*pm,1.3-.3*pm);X.strokeStyle='#5a2a2e';X.lineWidth=2;X.beginPath();X.arc(0,0,74,0,2*PI);X.stroke();X.beginPath();X.arc(0,0,54,0,2*PI);X.stroke();
+  X.fillStyle='#5a2a2e';X.font='600 13px N';const s='HEARTLOCK · PRIVATE POST · 2026 · ';for(let i=0;i<s.length;i++){X.save();X.rotate(i/s.length*2*PI);X.fillText(s[i],-3,-59);X.restore()}
+  X.font='italic 28px CI';X.textAlign='center';X.fillText('05·29',0,9);for(let k=0;k<4;k++){X.beginPath();for(let x=80;x<=260;x+=6)X.lineTo(x,-24+k*16+Math.sin(x*.08)*4);X.stroke()}X.restore()}
+ // pearl strand across the top right
+ piece('pearls',800,330,620,.12,.95,1.1,80,-40,10);
+ // stamps over the grey block
+ piece('stamps',290,1250,260,.08,.95,2.9,-80,0,14);
+ // vellum behind the title
+ const vl=eo(cl(t,3.9,4.6));if(vl>0){X.save();X.globalAlpha=vl*(1-OUT);X.fillStyle='rgba(255,255,255,.55)';X.shadowColor='rgba(0,0,0,.08)';X.shadowBlur=20;X.fillRect(772,lerp(640,590,vl),176,420);X.restore()}
+ // dashed orbit around the heart
+ const ob=eo(cl(t,2.2,3.2));if(ob>0){X.save();X.globalAlpha=ob*(1-OUT)*.5;X.strokeStyle='#8e1b2b';X.lineWidth=1.2;X.setLineDash([4,10]);X.lineDashOffset=-t*20;X.beginPath();X.ellipse(HC.x,HC.y-20,330,330,0,-PI/2,-PI/2+ob*2*PI);X.stroke();X.restore()}
+}
+function collageFront(t){
+ piece('key_v',820,1185,70,1.15,1,3.6,120,40,16);
+ [['petal1',690,1610,80,.5,4.2],['petal3',175,1170,64,2.2,3.4],['petal4',640,760,56,1.2,4.8]].forEach(([k,x,y,w,r,t0])=>piece(k,x,y+Math.sin(t*1.1+x)*6,w,r+Math.sin(t*.8+y)*.1,1,t0,0,-50,10));
+ X.save();X.fillStyle='rgba(255,255,255,.9)';DUST.forEach(d=>{const y=((d.y-t*d.v)%1920+1920)%1920;X.globalAlpha=(.25+.25*Math.sin(t*2+d.p))*eo(cl(t,.5,1.5))*(1-OUT);X.beginPath();X.arc(d.x+Math.sin(t*.7+d.p)*10,y,d.s,0,2*PI);X.fill()});X.restore();
+}
+window.draw=function(t){T=t;OUT=eio(cl(t,6.7,7.8));
  X.setTransform(1,0,0,1,0,0);X.fillStyle='#f4f2ee';X.fillRect(0,0,C.width,C.height);X.setTransform(S*D,0,0,S*D,OX*D,OY*D);
  const out=eio(cl(t,6.7,7.8));
  // silk
  X.save();const z=1.08-.05*eo(cl(t,0,7));X.translate(540,960);X.scale(z,z);X.translate(-540+Math.sin(t*.4)*14,-960);X.drawImage(IM.silk,0,0,W,H);X.restore();
  X.fillStyle='rgba(247,245,241,.42)';X.fillRect(0,0,W,H);
+ collageBack(t);
  // grid hairlines
  X.fillStyle='rgba(29,23,24,.22)';const g1=eo(cl(t,.25,1.2)),g2=eo(cl(t,.45,1.4));
  X.fillRect(120,0,1.2,H*g1);X.fillRect(960,H*(1-g1),1.2,H*g1);X.fillRect(0,240,W*g2,1.2);X.fillRect(W*(1-g2),1680,W*g2,1.2);
@@ -71,11 +99,12 @@ window.draw=function(t){
   X.fillStyle=RED;X.fillRect(846,930,28,28);
   X.save();X.translate(1000,700);X.rotate(PI/2);X.fillStyle=INK;X.font='34px IS';sp('HEARTLOCK',0,0,14,'l');X.restore();
   X.font='italic 40px CI';X.fillStyle='rgba(29,23,24,.78)';X.textAlign='right';X.fillText('a private archive of two',940,1520);X.globalAlpha=1}
+ collageFront(t);
  const fi=1-cl(t,0,.6);if(fi>0){X.fillStyle='rgba(244,242,238,'+fi+')';X.fillRect(0,0,W,H)}
  if(out>0){X.fillStyle='rgba(247,244,238,'+out+')';X.fillRect(0,0,W,H)}
 };
 function img(k,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=src})}
-Promise.all([img('silk','silk.jpg'),img('seal','seal.webp'),document.fonts.load('500 150px SC'),document.fonts.load('italic 40px CI'),document.fonts.load('600 17px N'),document.fonts.load('34px IS')].map(p=>p.catch(()=>{}))).then(()=>{fit();window.READY=true;
+Promise.all([img('silk','silk.jpg'),img('seal','seal.webp'),...['letter','pearls','key_v','stamps','petal1','petal3','petal4'].map(k=>img(k,k+'.webp')),document.fonts.load('500 150px SC'),document.fonts.load('italic 40px CI'),document.fonts.load('600 17px N'),document.fonts.load('34px IS')].map(p=>p.catch(()=>{}))).then(()=>{fit();window.READY=true;
  const TO=new URLSearchParams(location.search).get('to');
  if(!window.__REC){const st=performance.now();(function f(){const e=(performance.now()-st)/1000;draw(Math.min(e,TO?DUR:6.6));if(e<DUR+.1)requestAnimationFrame(f);else if(TO)location.href=TO})()}});
 </script></body></html>
